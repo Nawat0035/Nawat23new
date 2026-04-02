@@ -20,20 +20,98 @@ string toUpperStr(string x){
     return y;
 }
 
-void importDataFromFile(){
-
+void importDataFromFile(string filename, vector<string> &names, vector<int> &scores, vector<char> &grades) {
+    
+    ifstream filen(filename.c_str());
+    string line;
+    
+    while (getline(filen, line)){
+        string name = "";
+        int i=0;
+        while (line[i] != ':'){
+            name += line[i];
+            i++;
+        }
+        
+        string score_part = line.substr(i+1);
+        int s1, s2, s3;
+        sscanf(score_part.c_str(), "%d %d %d", &s1, &s2, &s3);
+        int sum = s1+s2+s3;
+        
+        names.push_back(name);
+        scores.push_back(sum);
+        grades.push_back(score2grade(sum));
+    }
+    filen.close();
 }
 
-void getCommand(){
+void getCommand(string &command, string &key) {
+    
+    string s;
+    cout << "Please input your command: \n";
+    getline(cin, s);
+    
+    int space=-1;
+    int n=s.size();
+    for(int i=0; i<n; i++){
+        if(s[i] == ' '){
+            space = i;
+            break;
+        }
+    }
 
+    if (space == -1) {
+        command = s;
+        key = "";
+    }else{
+        command = s.substr(0, space);
+        key = s.substr(space+1);
+    }
 }
 
-void searchName(){
+void searchName(vector<string> names, vector<int> scores, vector<char> grades, string key) {
+    int n = names.size();
+    bool found = false;
+    
+    cout << "---------------------------------\n";
+    
+    for (int i=0; i< n; i++){
+        string namecurrent = names[i];
+        if (toUpperStr(namecurrent) == key) {
+            cout << namecurrent << "'s score = " << scores[i] << endl;
+            cout << namecurrent << "'s grade = " << grades[i] << endl;
+            found = true;
+            break;
+        }
+    }
 
+    if (found == false) {
+        cout << "Cannot found.\n";
+    }
+
+    cout << "---------------------------------\n";
 }
 
-void searchGrade(){
+void searchGrade(vector<string> names, vector<int> scores, vector<char> grades, string key) {
+    int n = names.size();
+    bool found = false;
+    char targetgrade = key[0];
 
+    cout << "---------------------------------\n";
+
+    for (int i=0; i<n; i++){
+        char gradecurrent = grades[i];
+        if (gradecurrent == targetgrade){
+            cout << names[i] << " (" << scores[i] << ")\n";
+            found = true;
+        }
+    }
+
+    if (found == false) {
+        cout << "Cannot found.\n";
+    }
+
+    cout << "---------------------------------\n";
 }
 
 
